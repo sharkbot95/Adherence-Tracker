@@ -1,0 +1,494 @@
+
+<h2 class="sr-only">SharkMatrix BPO Adherence Command Center — interactive dashboard with live revenue leakage calculator, recovery programs, step-by-step actions and project roadmap for inbound voice BPO</h2>
+<style>
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseRed{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes slideR{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+@keyframes barIn{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1);transform-origin:bottom}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spinRing{from{stroke-dashoffset:283}to{stroke-dashoffset:var(--d,70)}}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f172a;--ink2:#1e293b;--ink3:#334155;
+  --surf:#f8fafc;--surf2:#f1f5f9;--surf3:#e2e8f0;
+  --cyan:#06b6d4;--cyan-l:#cffafe;--cyan-d:#0e7490;
+  --violet:#7c3aed;--violet-l:#ede9fe;--violet-d:#4c1d95;
+  --rose:#f43f5e;--rose-l:#ffe4e6;--rose-d:#9f1239;
+  --amber:#f59e0b;--amber-l:#fef3c7;--amber-d:#78350f;
+  --emerald:#10b981;--emerald-l:#d1fae5;--emerald-d:#064e3b;
+  --border:rgba(15,23,42,.1);
+  --r:12px;--r-sm:8px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:transparent;color:var(--ink)}
+.app{animation:fadeUp .5s ease both}
+
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#0f172a;border-radius:var(--r);padding:14px 20px;
+  margin-bottom:14px;border:1px solid rgba(6,182,212,.2);
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--cyan);display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;color:#0f172a;letter-spacing:-.5px;
+  flex-shrink:0;
+}
+.logo-text{font-size:15px;font-weight:700;color:#f8fafc;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:rgba(6,182,212,.7);letter-spacing:.15em;text-transform:uppercase;margin-top:1px}
+.status-badge{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.3);
+  border-radius:20px;padding:5px 12px;
+  font-size:11px;font-weight:500;color:#f87171;letter-spacing:.04em;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:#f87171;animation:pulseRed 1.5s ease infinite}
+.status-badge.ok{background:rgba(16,185,129,.1);border-color:rgba(16,185,129,.3);color:#34d399}
+.status-badge.ok .status-dot{background:#34d399;animation:none}
+
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi{
+  background:#0f172a;border-radius:var(--r);padding:16px 18px;
+  border:1px solid rgba(6,182,212,.15);
+  animation:fadeUp .5s ease both;position:relative;overflow:hidden;
+}
+.kpi::after{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--accent,var(--cyan));
+}
+.kpi:nth-child(2){animation-delay:.07s;--accent:var(--violet)}
+.kpi:nth-child(3){animation-delay:.14s;--accent:var(--rose)}
+.kpi-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(248,250,252,.4);margin-bottom:8px}
+.kpi-value{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;color:#f8fafc}
+.kpi-value.bad{color:#f87171}
+.kpi-value.warn{color:#fbbf24}
+.kpi-value.good{color:#34d399}
+.kpi-foot{font-size:11px;color:rgba(248,250,252,.35);margin-top:4px}
+
+.nav{display:flex;gap:6px;margin-bottom:14px;background:#0f172a;border-radius:var(--r);padding:6px;border:1px solid rgba(6,182,212,.15)}
+.nav-btn{
+  flex:1;padding:9px 6px;font-size:12px;font-weight:500;border-radius:8px;
+  border:none;cursor:pointer;transition:all .18s;
+  background:transparent;color:rgba(248,250,252,.5);text-align:center;
+}
+.nav-btn.active{color:#0f172a;font-weight:600}
+.nav-btn.n0.active{background:var(--cyan)}
+.nav-btn.n1.active{background:var(--violet);color:#f8fafc}
+.nav-btn.n2.active{background:var(--amber)}
+.nav-btn.n3.active{background:var(--emerald)}
+.nav-btn:hover:not(.active){background:rgba(248,250,252,.06);color:#f8fafc}
+
+.panel{display:none;animation:fadeUp .3s ease both}
+.panel.on{display:block}
+
+.card{
+  background:#0f172a;border-radius:var(--r);
+  border:1px solid rgba(6,182,212,.12);
+  padding:18px 20px;margin-bottom:12px;
+}
+.card-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);font-weight:500;margin-bottom:14px}
+
+.srow{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.slbl{font-size:12px;color:rgba(248,250,252,.55);min-width:195px}
+.sval{font-size:13px;font-weight:600;min-width:70px;text-align:right;color:#f8fafc;font-variant-numeric:tabular-nums}
+input[type=range]{
+  flex:1;height:4px;-webkit-appearance:none;appearance:none;
+  background:rgba(6,182,212,.2);border-radius:4px;outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--cyan);cursor:pointer;transition:transform .15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.metric-tile{background:#1e293b;border-radius:var(--r-sm);padding:12px 14px;border:1px solid rgba(255,255,255,.05)}
+.m-lbl{font-size:10px;color:rgba(248,250,252,.4);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.m-val{font-size:18px;font-weight:700;color:#f8fafc;font-variant-numeric:tabular-nums}
+.m-val.red{color:#f87171}
+.m-val.amber{color:#fbbf24}
+.m-val.grn{color:#34d399}
+.m-sub{font-size:10px;color:rgba(248,250,252,.3);margin-top:2px}
+
+.recover-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.rv{border-radius:var(--r-sm);padding:13px 14px;border:1px solid}
+.rv.r0{background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.2)}
+.rv.r1{background:rgba(124,58,237,.08);border-color:rgba(124,58,237,.2)}
+.rv.r2{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.2)}
+.rv-lbl{font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.rv.r0 .rv-lbl{color:var(--cyan)}
+.rv.r1 .rv-lbl{color:#a78bfa}
+.rv.r2 .rv-lbl{color:#34d399}
+.rv-val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:#f8fafc}
+.rv-sub{font-size:10px;margin-top:3px}
+.rv.r0 .rv-sub{color:var(--cyan-d);color:rgba(6,182,212,.6)}
+.rv.r1 .rv-sub{color:rgba(167,139,250,.6)}
+.rv.r2 .rv-sub{color:rgba(52,211,153,.6)}
+
+.chart-wrap{height:180px;position:relative;margin-top:8px}
+
+.prog-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prog-card{
+  background:#1e293b;border-radius:var(--r-sm);padding:13px 14px;
+  border-left:3px solid var(--pc,var(--cyan));border-top:none;border-right:none;border-bottom:none;
+  border:1px solid rgba(255,255,255,.05);border-left-width:3px;
+  animation:slideR .4s ease both;
+}
+.prog-card:nth-child(2){animation-delay:.06s}
+.prog-card:nth-child(3){animation-delay:.12s}
+.prog-card:nth-child(4){animation-delay:.18s}
+.prog-card:nth-child(5){animation-delay:.24s}
+.prog-card:nth-child(6){animation-delay:.30s}
+.prog-card:nth-child(7){animation-delay:.36s}
+.prog-card:nth-child(8){animation-delay:.42s}
+.prog-card:nth-child(9){animation-delay:.48s}
+.prog-card:nth-child(10){animation-delay:.54s}
+.ptag{display:inline-block;font-size:9px;font-weight:600;padding:2px 8px;border-radius:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:7px}
+.ptag.fin{background:rgba(6,182,212,.15);color:var(--cyan)}
+.ptag.tech{background:rgba(124,58,237,.15);color:#a78bfa}
+.ptag.cult{background:rgba(245,158,11,.15);color:var(--amber)}
+.ptag.sched{background:rgba(16,185,129,.15);color:#34d399}
+.ptag.pen{background:rgba(244,63,94,.15);color:#f87171}
+.prog-title{font-size:12px;font-weight:600;color:#f8fafc;margin-bottom:5px}
+.prog-desc{font-size:11px;color:rgba(248,250,252,.5);line-height:1.6}
+
+.kpi-list .krow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;color:rgba(248,250,252,.7)}
+.kpi-list .krow:last-child{border-bottom:none}
+.badge{font-size:10px;font-weight:600;padding:2px 9px;border-radius:10px;letter-spacing:.04em}
+.b-r{background:rgba(244,63,94,.15);color:#f87171}
+.b-a{background:rgba(245,158,11,.15);color:var(--amber)}
+.b-g{background:rgba(16,185,129,.15);color:#34d399}
+
+.step-list .step{display:flex;gap:12px;margin-bottom:14px;animation:slideR .4s ease both}
+.step:nth-child(2){animation-delay:.08s}
+.step:nth-child(3){animation-delay:.16s}
+.step:nth-child(4){animation-delay:.24s}
+.step:nth-child(5){animation-delay:.32s}
+.step:nth-child(6){animation-delay:.4s}
+.step-num{
+  width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;
+}
+.sn1{background:rgba(6,182,212,.15);color:var(--cyan)}
+.sn2{background:rgba(244,63,94,.15);color:#f87171}
+.sn3{background:rgba(124,58,237,.15);color:#a78bfa}
+.sn4{background:rgba(245,158,11,.15);color:var(--amber)}
+.sn5{background:rgba(16,185,129,.15);color:#34d399}
+.sn6{background:rgba(6,182,212,.15);color:var(--cyan)}
+.step-body{flex:1}
+.step-title{font-size:13px;font-weight:600;color:#f8fafc;margin-bottom:2px}
+.step-when{font-size:10px;color:rgba(6,182,212,.7);letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px}
+.step-items{font-size:11px;color:rgba(248,250,252,.5);line-height:1.7}
+.conn{width:1px;height:8px;background:rgba(255,255,255,.08);margin-left:13px}
+
+.proj-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pm{background:#1e293b;border-radius:var(--r-sm);padding:11px 13px;text-align:center;border:1px solid rgba(255,255,255,.05)}
+.pm-v{font-size:15px;font-weight:700;margin-bottom:2px}
+.pm-l{font-size:10px;color:rgba(248,250,252,.4);letter-spacing:.06em;text-transform:uppercase}
+
+.gain-list .grow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:12px;color:rgba(248,250,252,.65)}
+.gain-list .grow:last-child{border-bottom:none}
+.gain-vals{display:flex;gap:12px;align-items:center}
+
+.sect-divider{border:none;border-top:1px solid rgba(255,255,255,.06);margin:14px 0}
+</style>
+
+<div class="app">
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark">S</div>
+    <div>
+      <div class="logo-text">SharkMatrix</div>
+      <div class="logo-sub">Adherence Command Center</div>
+    </div>
+  </div>
+  <div class="status-badge" id="main-status">
+    <div class="status-dot"></div>
+    <span id="status-text">Revenue leakage detected</span>
+  </div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi">
+    <div class="kpi-label">Current adherence</div>
+    <div class="kpi-value bad" id="k-cur">87.5%</div>
+    <div class="kpi-foot" id="k-gap">-2.5 pts below target</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Monthly revenue lost</div>
+    <div class="kpi-value bad" id="k-rev">$0</div>
+    <div class="kpi-foot">From adherence gap only</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Penalty exposure / mo</div>
+    <div class="kpi-value warn" id="k-pen">$0</div>
+    <div class="kpi-foot" id="k-annual">Annual: $0</div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn n0 active" onclick="sw(0,this)">Revenue calculator</button>
+  <button class="nav-btn n1" onclick="sw(1,this)">Adherence programs</button>
+  <button class="nav-btn n2" onclick="sw(2,this)">Recovery steps</button>
+  <button class="nav-btn n3" onclick="sw(3,this)">Project roadmap</button>
+</div>
+
+<div id="p0" class="panel on">
+  <div class="card">
+    <div class="card-title">Configure your operation</div>
+    <div class="srow"><span class="slbl">Current adherence (%)</span><input type="range" id="curA" min="60" max="99" step="0.5" value="87.5" oninput="calc()"><span class="sval" id="o-curA">87.5%</span></div>
+    <div class="srow"><span class="slbl">Target adherence (%)</span><input type="range" id="tgtA" min="80" max="100" step="0.5" value="90" oninput="calc()"><span class="sval" id="o-tgtA">90.0%</span></div>
+    <div class="srow"><span class="slbl">Total agents on floor</span><input type="range" id="ags" min="10" max="2000" step="10" value="200" oninput="calc()"><span class="sval" id="o-ags">200</span></div>
+    <div class="srow"><span class="slbl">Scheduled hours / agent / day</span><input type="range" id="hrs" min="4" max="10" step="0.5" value="8" oninput="calc()"><span class="sval" id="o-hrs">8.0 h</span></div>
+    <div class="srow"><span class="slbl">Revenue / agent / hour (USD)</span><input type="range" id="rph" min="5" max="150" step="1" value="35" oninput="calc()"><span class="sval" id="o-rph">$35</span></div>
+    <div class="srow"><span class="slbl">Penalty per 1% miss / month (USD)</span><input type="range" id="pen" min="0" max="50000" step="500" value="5000" oninput="calc()"><span class="sval" id="o-pen">$5,000</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Current leakage — monthly</div>
+    <div class="metric-grid">
+      <div class="metric-tile"><div class="m-lbl">Adherence gap</div><div class="m-val red" id="m-gap">2.5 pts</div><div class="m-sub">Below target</div></div>
+      <div class="metric-tile"><div class="m-lbl">Lost hours / day</div><div class="m-val red" id="m-hrs">40 h</div><div class="m-sub">Across all agents</div></div>
+      <div class="metric-tile"><div class="m-lbl">Revenue lost / mo</div><div class="m-val red" id="m-rev">$246K</div></div>
+      <div class="metric-tile"><div class="m-lbl">Penalty / mo</div><div class="m-val amber" id="m-pen">$12.5K</div></div>
+      <div class="metric-tile"><div class="m-lbl">Total loss / mo</div><div class="m-val red" id="m-total">$259K</div></div>
+      <div class="metric-tile"><div class="m-lbl">Annual exposure</div><div class="m-val red" id="m-annual">$3.1M</div></div>
+    </div>
+
+    <div class="card-title" style="margin-top:6px">Revenue recovery if adherence improves to</div>
+    <div class="recover-strip">
+      <div class="rv r0"><div class="rv-lbl">+2.5 pts</div><div class="rv-val" id="r-25">$246K</div><div class="rv-sub" id="r-25s">+ $12.5K penalty saved</div></div>
+      <div class="rv r1"><div class="rv-lbl">Hit target</div><div class="rv-val" id="r-tgt">$246K</div><div class="rv-sub" id="r-tgts">+ $12.5K penalty saved</div></div>
+      <div class="rv r2"><div class="rv-lbl">+2 above target</div><div class="rv-val" id="r-plus">$296K</div><div class="rv-sub">Full penalty cleared</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Monthly revenue vs adherence level</div>
+    <div class="chart-wrap"><canvas id="mainChart"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Gain per adherence point recovered</div>
+    <div class="gain-list" id="gain-list"></div>
+  </div>
+</div>
+
+<div id="p1" class="panel">
+  <div class="card">
+    <div class="card-title">Best adherence programs — inbound voice BPO</div>
+    <div class="prog-grid">
+      <div class="prog-card" style="border-left-color:var(--cyan)"><span class="ptag fin">Financial</span><div class="prog-title">Adherence incentive bonus</div><div class="prog-desc">$50–$150/month for agents hitting 95%+. $25 for 90–94.9%. Zero below 90%. Simple, transparent, instant behaviour shift.</div></div>
+      <div class="prog-card" style="border-left-color:var(--cyan)"><span class="ptag fin">Financial</span><div class="prog-title">Perfect week bonus</div><div class="prog-desc">Zero unplanned absences + 95%+ adherence for a full week earns $20–$30 instantly. Weekly cadence keeps motivation current.</div></div>
+      <div class="prog-card" style="border-left-color:#a78bfa"><span class="ptag tech">Technology</span><div class="prog-title">Real-time adherence alerts</div><div class="prog-desc">WFM real-time monitoring with 5-min TL alerts for any off-task agent. NICE, Verint, Genesys or even a manual dashboard. Delay kills recovery.</div></div>
+      <div class="prog-card" style="border-left-color:#a78bfa"><span class="ptag tech">Technology</span><div class="prog-title">Agent self-service view</div><div class="prog-desc">Give every agent live access to their own adherence score, updated every 15 min. Agents who see their number improve by 6–8 pts within 30 days.</div></div>
+      <div class="prog-card" style="border-left-color:var(--amber)"><span class="ptag cult">Culture</span><div class="prog-title">Squad adherence leaderboard</div><div class="prog-desc">Live floor leaderboard updated daily. Top squad earns early sign-off, team outing, or $30/head. Peer competition beats manager pressure every time.</div></div>
+      <div class="prog-card" style="border-left-color:var(--amber)"><span class="ptag cult">Culture</span><div class="prog-title">Ownership conversations</div><div class="prog-desc">Same-day TL 1:1 for any agent below 90% — framed as "let me help you hit your bonus." Punitive tone increases exits, not adherence.</div></div>
+      <div class="prog-card" style="border-left-color:#34d399"><span class="ptag sched">Schedule</span><div class="prog-title">Shift preference matching</div><div class="prog-desc">Monthly shift preference survey — 3 choices ranked. Agents on preferred shifts adhere 40% more consistently. Assign best-fit within 72 hours.</div></div>
+      <div class="prog-card" style="border-left-color:#34d399"><span class="ptag sched">Schedule</span><div class="prog-title">Micro-flexibility windows</div><div class="prog-desc">Agents can shift one break by 30 min with 1-hour TL notice. Rigid breaks that conflict with personal needs cause informal off-schedule behaviour.</div></div>
+      <div class="prog-card" style="border-left-color:#f87171"><span class="ptag pen">Penalty recovery</span><div class="prog-title">Penalty shield program</div><div class="prog-desc">4 consecutive weeks at 92%+ suspends penalty clause for the following month. Share the saved penalty with the team as a bonus pool.</div></div>
+      <div class="prog-card" style="border-left-color:var(--cyan)"><span class="ptag fin">Financial</span><div class="prog-title">Milestone rewards</div><div class="prog-desc">90 days at 90%+: $200. 180 days: $400. 365 days: $800 + promotion priority. Long-horizon rewards reshape agents' relationship with their schedule.</div></div>
+    </div>
+    <hr class="sect-divider">
+    <div class="card-title">Adherence KPI targets</div>
+    <div class="kpi-list">
+      <div class="krow"><span>Weekly adherence rate</span><span class="badge b-g">Target 95%+</span></div>
+      <div class="krow"><span>Monthly average adherence</span><span class="badge b-g">Target 92%+</span></div>
+      <div class="krow"><span>Agents below 90% per week</span><span class="badge b-a">Target &lt;10%</span></div>
+      <div class="krow"><span>Unplanned absence rate</span><span class="badge b-a">Target &lt;5%</span></div>
+      <div class="krow"><span>Real-time alert response (TL)</span><span class="badge b-r">Target &lt;5 min</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="p2" class="panel">
+  <div class="card">
+    <div class="card-title">Step-by-step recovery — from 87.5% to 93%+</div>
+    <div class="step-list">
+      <div class="step"><div class="step-num sn1">1</div><div class="step-body"><div class="step-title">Diagnose before fixing anything</div><div class="step-when">Day 1–3 — immediate</div><div class="step-items">Pull 8-week adherence by agent, shift, day, and TL<br>Classify miss type: late in, early out, long break, off-task, unplanned<br>Find the 20% of agents causing 60–70% of the miss — fix them first<br>Check if specific TLs are the root cause — management problem, not agent<br>Map adherence by day — Monday and Friday are 90% of BPO floors' worst days</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn2">2</div><div class="step-body"><div class="step-title">Stop the bleeding — emergency week 1</div><div class="step-when">Week 1</div><div class="step-items">All-floor briefing: share adherence number, revenue impact, and penalty openly<br>Announce adherence bonus immediately — even before formal launch changes behaviour now<br>Turn on real-time WFM alerts or build manual hourly TL check-ins today<br>Same-day TL conversation with every agent below 90% — framed as support not discipline<br>Identify top 5 adherence champions — recognise them visibly on the floor this week</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn3">3</div><div class="step-body"><div class="step-title">Fix the schedule — most adherence problems are schedule problems</div><div class="step-when">Week 2–3</div><div class="step-items">Run shift preference survey — assign best-fit within 72 hours<br>Launch micro-flexibility: one break can move 30 min with 1-hour TL notice<br>Audit break timing clusters — lunch at 11am forces agents off-schedule informally<br>Remove punitive swap policies that discourage agents from asking — they just go absent<br>Recalculate shrinkage buffer — 100% occupancy planning guarantees adherence failure</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn4">4</div><div class="step-body"><div class="step-title">Launch full incentive and recognition programs</div><div class="step-when">Week 3–5</div><div class="step-items">Live: weekly bonus ($50–$150 for 95%+, $25 for 90–94.9%)<br>Live: perfect week bonus ($20–$30 for zero unplanned absences)<br>Live: squad leaderboard — updated every Monday morning on the floor<br>Live: milestone rewards briefed floor-wide (90/180/365-day program)<br>Penalty shield proposal submitted to client with 4-week streak commitment</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn5">5</div><div class="step-body"><div class="step-title">Negotiate with client — proactively, not reactively</div><div class="step-when">Week 4–8</div><div class="step-items">Do not wait until you hit target — go to client with the plan now, not the result<br>Present recovery plan formally: current state, root cause, structured program launched<br>Request 60-day penalty waiver in exchange for weekly adherence reporting shared with client<br>Propose SLA ramp: 90% month 1 → 92% month 2 → 93%+ month 3<br>Show revenue recovery model — demonstrate the client also benefits when adherence improves</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn6">6</div><div class="step-body"><div class="step-title">Build the permanent adherence operating system</div><div class="step-when">Month 2–3 ongoing</div><div class="step-items">Weekly war-room: WFM + ops + HR every Monday, 20 minutes, adherence only<br>Monthly report: adherence by team and trend — shared with all TLs<br>Quarterly schedule refresh: re-survey preferences, update shrinkage model<br>Tie TL performance reviews to team adherence — accountability must cascade down<br>Sustained target: 93%+ monthly average, zero penalty months</div></div></div>
+    </div>
+    <hr class="sect-divider">
+    <div class="card-title">What each recovered point means for you</div>
+    <div class="gain-list" id="steps-gain-list"></div>
+  </div>
+</div>
+
+<div id="p3" class="panel">
+  <div class="card">
+    <div class="card-title">Project — adherence recovery and revenue restoration</div>
+    <div style="font-size:11px;color:rgba(248,250,252,.4);margin-bottom:14px;letter-spacing:.04em">Inbound voice BPO &nbsp;·&nbsp; 87.5% → 93%+ in 90 days &nbsp;·&nbsp; Revenue recovery + penalty elimination</div>
+    <div class="proj-meta">
+      <div class="pm"><div class="pm-v" style="color:var(--amber)">21–30 days</div><div class="pm-l">to hit 90% target</div></div>
+      <div class="pm"><div class="pm-v" style="color:#a78bfa">45–60 days</div><div class="pm-l">to penalty-free zone</div></div>
+      <div class="pm"><div class="pm-v" style="color:#34d399">90 days</div><div class="pm-l">full stabilisation</div></div>
+    </div>
+    <div class="step-list">
+      <div class="step"><div class="step-num sn1">1</div><div class="step-body"><div class="step-title">Diagnosis and data pull</div><div class="step-when">Day 1–3</div><div class="step-items">Pull 8-week adherence by agent, shift, day of week, and TL<br>Identify top 20% of agents responsible for the bulk of the miss<br>Classify miss type: late in, early out, long break, off-task, unplanned absence<br>Calculate exact revenue leakage and penalty exposure using the calculator<br>Identify which shifts and TL teams are the biggest contributors</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn2">2</div><div class="step-body"><div class="step-title">All-floor briefing and emergency actions</div><div class="step-when">Day 3–7</div><div class="step-items">Host all-hands: share adherence numbers, revenue impact, and penalty openly<br>Announce bonus program now — behavioural shift begins before formal launch<br>Enable real-time TL alerts with 5-minute threshold for any agent off-schedule<br>Same-day TL 1:1 for any agent below 90% adherence that day<br>Give every agent live access to their personal adherence score</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn3">3</div><div class="step-body"><div class="step-title">Schedule redesign and flexibility launch</div><div class="step-when">Week 2–3</div><div class="step-items">Deploy shift preference survey — assign best-fit shifts within 72 hours<br>Launch micro-flexibility: 30-min break window with 1-hour TL notice<br>Audit shrinkage assumptions — build a realistic buffer into the schedule<br>Remove punitive swap policies that discourage agents from asking<br>Realign break timing clusters to natural workflow, not arbitrary blocks</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn4">4</div><div class="step-body"><div class="step-title">Full incentive program launch</div><div class="step-when">Week 3–5</div><div class="step-items">Live: weekly adherence bonus ($50–$150 for 95%+, $25 for 90–94.9%)<br>Live: perfect week bonus ($20–$30 for zero unplanned absences)<br>Live: squad leaderboard updated every Monday on the floor<br>Live: 90/180/365-day milestone rewards briefed floor-wide<br>Penalty shield proposal submitted to client with 4-week streak commitment</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn5">5</div><div class="step-body"><div class="step-title">Client SLA renegotiation</div><div class="step-when">Week 4–8</div><div class="step-items">Present formal recovery plan to client — proactive transparency builds trust<br>Request 60-day penalty waiver in exchange for weekly adherence reporting<br>Propose revised SLA ramp: 90% → 92% → 93%+ over 3 months<br>Show revenue recovery model to demonstrate the client's own financial benefit<br>Lock revised SLA with adherence ramp clause into contract amendment</div></div></div>
+      <div class="conn"></div>
+      <div class="step"><div class="step-num sn6">6</div><div class="step-body"><div class="step-title">Permanent adherence operating system</div><div class="step-when">Month 2–3 ongoing</div><div class="step-items">Weekly war-room: WFM + ops + HR, every Monday, 20 minutes<br>Monthly adherence report by team and trend — shared with all TLs<br>Quarterly schedule refresh: re-survey preferences, update shrinkage model<br>Tie TL performance reviews to team adherence rate<br>Sustained target: 93%+ monthly average, zero penalty months</div></div></div>
+    </div>
+    <hr class="sect-divider">
+    <div class="card-title">Project success metrics</div>
+    <div class="kpi-list">
+      <div class="krow"><span>Week 4 adherence target</span><span style="color:#34d399;font-weight:500">90.0%</span></div>
+      <div class="krow"><span>Week 8 adherence target</span><span style="color:#34d399;font-weight:500">92.0%</span></div>
+      <div class="krow"><span>Week 12 adherence target</span><span style="color:#34d399;font-weight:500">93.0%+</span></div>
+      <div class="krow"><span>Monthly revenue recovered (at 93%)</span><span style="color:#34d399;font-weight:500" id="proj-rev">calculating...</span></div>
+      <div class="krow"><span>Penalty eliminated monthly</span><span style="color:#34d399;font-weight:500" id="proj-pen">calculating...</span></div>
+      <div class="krow"><span>Time to first measurable improvement</span><span style="color:rgba(248,250,252,.5)">7–10 days</span></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function sw(idx, el) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  el.classList.add('active');
+  document.getElementById('p' + idx).classList.add('on');
+  if (idx === 0) setTimeout(() => { if (chartInst) chartInst.resize(); }, 60);
+}
+
+let chartInst = null;
+
+function fmt(n) {
+  const abs = Math.abs(n);
+  if (abs >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
+  if (abs >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+  return '$' + Math.round(n);
+}
+
+function calc() {
+  const cur = parseFloat(document.getElementById('curA').value);
+  const tgt = parseFloat(document.getElementById('tgtA').value);
+  const ags = parseInt(document.getElementById('ags').value);
+  const hrs = parseFloat(document.getElementById('hrs').value);
+  const rph = parseFloat(document.getElementById('rph').value);
+  const penPer = parseFloat(document.getElementById('pen').value);
+
+  document.getElementById('o-curA').textContent = cur.toFixed(1) + '%';
+  document.getElementById('o-tgtA').textContent = tgt.toFixed(1) + '%';
+  document.getElementById('o-ags').textContent = ags;
+  document.getElementById('o-hrs').textContent = hrs.toFixed(1) + ' h';
+  document.getElementById('o-rph').textContent = '$' + rph;
+  document.getElementById('o-pen').textContent = '$' + penPer.toLocaleString();
+
+  const gap = Math.max(0, tgt - cur);
+  const wdpm = 22;
+  const revPerPt = ags * hrs * wdpm * rph / 100;
+  const revLost = revPerPt * gap;
+  const penLost = penPer * gap;
+  const total = revLost + penLost;
+  const annual = total * 12;
+
+  document.getElementById('k-cur').textContent = cur.toFixed(1) + '%';
+  document.getElementById('k-cur').className = 'kpi-value ' + (gap === 0 ? 'good' : gap < 3 ? 'warn' : 'bad');
+  document.getElementById('k-gap').textContent = gap > 0 ? '-' + gap.toFixed(1) + ' pts below target' : 'On target — push to 93%+';
+  document.getElementById('k-rev').textContent = fmt(revLost);
+  document.getElementById('k-pen').textContent = fmt(penLost);
+  document.getElementById('k-annual').textContent = 'Annual: ' + fmt(annual);
+
+  document.getElementById('m-gap').textContent = gap.toFixed(1) + ' pts';
+  document.getElementById('m-hrs').textContent = Math.round(ags * hrs * gap / 100) + ' h/day';
+  document.getElementById('m-rev').textContent = fmt(revLost);
+  document.getElementById('m-pen').textContent = fmt(penLost);
+  document.getElementById('m-total').textContent = fmt(total);
+  document.getElementById('m-annual').textContent = fmt(annual);
+
+  const half = Math.min(2.5, gap);
+  document.getElementById('r-25').textContent = fmt(revPerPt * half);
+  document.getElementById('r-25s').textContent = '+ ' + fmt(penPer * half) + ' penalty saved';
+  document.getElementById('r-tgt').textContent = fmt(revLost);
+  document.getElementById('r-tgts').textContent = '+ ' + fmt(penLost) + ' penalty saved';
+  document.getElementById('r-plus').textContent = fmt(revPerPt * (gap + 2));
+
+  const sb = document.getElementById('main-status');
+  const st = document.getElementById('status-text');
+  if (gap === 0) { sb.className = 'status-badge ok'; st.textContent = 'On target'; }
+  else if (gap < 3) { sb.className = 'status-badge'; sb.style.background = 'rgba(245,158,11,.12)'; sb.style.borderColor = 'rgba(245,158,11,.3)'; sb.style.color = '#fbbf24'; st.textContent = 'Below target — action needed'; }
+  else { sb.className = 'status-badge'; sb.style.background = 'rgba(244,63,94,.12)'; sb.style.borderColor = 'rgba(244,63,94,.3)'; sb.style.color = '#f87171'; st.textContent = 'Revenue leakage detected'; }
+
+  buildGainList(revPerPt, penPer, cur, tgt);
+  buildProjMetrics(revPerPt, penPer, cur, gap);
+  buildChart(cur, tgt, revPerPt, penPer);
+}
+
+function buildGainList(revPerPt, penPer, cur, tgt) {
+  const pts = [1, 2, 3, 5, tgt - cur, tgt - cur + 2].map(v => parseFloat(v.toFixed(1))).filter((v, i, a) => v > 0 && v <= 40 - cur && a.indexOf(v) === i).sort((a, b) => a - b).slice(0, 5);
+  ['gain-list', 'steps-gain-list'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = pts.map(p => {
+      const newAdh = Math.min(100, parseFloat((cur + p).toFixed(1)));
+      return `<div class="grow"><span>At <strong style="color:#f8fafc">${newAdh.toFixed(1)}%</strong> (+${p.toFixed(1)} pts)</span><div class="gain-vals"><span style="color:#34d399">${fmt(revPerPt * p)}/mo revenue</span><span style="color:#06b6d4;font-size:11px">+${fmt(penPer * p)} penalty</span></div></div>`;
+    }).join('');
+  });
+}
+
+function buildProjMetrics(revPerPt, penPer, cur, gap) {
+  document.getElementById('proj-rev').textContent = fmt(revPerPt * Math.max(0, 93 - cur)) + '/mo';
+  document.getElementById('proj-pen').textContent = fmt(penPer * gap) + '/mo';
+}
+
+function buildChart(cur, tgt, revPerPt, penPer) {
+  const start = Math.max(60, Math.floor(cur / 5) * 5);
+  const end = Math.min(100, tgt + 10);
+  const labels = [], lost = [], gained = [];
+  for (let v = start; v <= end; v += 2.5) {
+    const rv = parseFloat(v.toFixed(1));
+    labels.push(rv.toFixed(1) + '%');
+    const diff = rv - cur;
+    if (diff < 0) { lost.push(Math.round(-revPerPt * Math.abs(diff) / 1000)); gained.push(0); }
+    else { lost.push(0); gained.push(Math.round(revPerPt * diff / 1000)); }
+  }
+
+  const ctx = document.getElementById('mainChart').getContext('2d');
+  if (chartInst) chartInst.destroy();
+  Chart.defaults.color = 'rgba(248,250,252,0.4)';
+  chartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Revenue lost ($K)', data: lost, backgroundColor: '#f87171', borderRadius: 4, borderWidth: 0 },
+        { label: 'Revenue gained ($K)', data: gained, backgroundColor: '#06b6d4', borderRadius: 4, borderWidth: 0 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ' $' + c.raw + 'K' }, backgroundColor: '#1e293b', borderColor: 'rgba(6,182,212,.3)', borderWidth: 1, titleColor: '#f8fafc', bodyColor: 'rgba(248,250,252,.7)' }
+      },
+      scales: {
+        x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { font: { size: 10 }, color: 'rgba(248,250,252,.4)' } },
+        y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { font: { size: 10 }, color: 'rgba(248,250,252,.4)', callback: v => '$' + v + 'K' } }
+      }
+    }
+  });
+}
+
+calc();
+</script>
